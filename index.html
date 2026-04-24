@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ujian Online - Generatif Unik</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a; --primary-light: #3b82f6; --accent: #d97706;
+            --accent-gradient: linear-gradient(135deg, #d97706 0%, #fbbf24 100%);
+            --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            --danger: #dc2626; --success: #059669; --bg: #f0f4f8;
+            --glass: rgba(255, 255, 255, 0.95);
+            --shadow: 0 20px 25px -5px rgba(30, 58, 138, 0.15), 0 10px 10px -5px rgba(30, 58, 138, 0.1);
+        }
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #eef2ff; background-image: radial-gradient(at 0% 0%, hsla(220,90%,10%,1) 0, transparent 50%), radial-gradient(at 50% 0%, hsla(220,80%,20%,1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(45,90%,50%,1) 0, transparent 50%); background-size: cover; background-attachment: fixed; color: #1e293b; margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        
+        /* ANIMATIONS */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-12px); } 100% { transform: translateY(0px); } }
+        .fade-in { animation: fadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .slide-in { animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .hidden { display: none !important; }
+
+        /* BUTTONS */
+        .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; overflow: hidden; }
+        .btn:active { transform: scale(0.96); }
+        .btn-primary { background: var(--primary-gradient); color: white; box-shadow: 0 10px 15px -3px rgba(30, 58, 138, 0.4); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-primary:hover { box-shadow: 0 15px 20px -3px rgba(30, 58, 138, 0.5); transform: translateY(-2px); }
+        .btn-accent { background: var(--accent-gradient); color: white; box-shadow: 0 10px 15px -3px rgba(217, 119, 6, 0.4); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--accent); color: white; }
+        .btn-ghost { background: rgba(255,255,255,0.7); color: var(--primary); backdrop-filter: blur(4px); border: 1px solid rgba(30, 58, 138, 0.1); }
+        .btn-sm { padding: 8px 12px; font-size: 0.8rem; width: auto; }
+        
+        /* LOGIN */
+        #login-section { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(10px); }
+        .login-card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.8); padding: 50px 30px; border-radius: 24px; width: 100%; max-width: 400px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid var(--accent); }
+        .logo { font-size: 5rem; margin-bottom: 15px; display: inline-block; animation: float 4s ease-in-out infinite; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2)); }
+        h1 { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0 0 8px; color: var(--primary); font-weight: 800; letter-spacing: -0.5px; }
+        .sub { color: #64748b; font-size: 0.95rem; margin-bottom: 30px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; font-size: 0.75rem; }
+        .input-group { margin-bottom: 20px; text-align: left; position: relative; }
+        .input-field { width: 100%; padding: 16px 20px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 1rem; background: white; transition: 0.3s; color: var(--primary); font-weight: 600; }
+        .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1); }
+        .input-label { position: absolute; left: 20px; top: 16px; font-size: 0.75rem; color: #94a3b8; pointer-events: none; transition: 0.3s; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-field:focus + .input-label, .input-field:not(:placeholder-shown) + .input-label { top: -10px; left: 10px; background: white; padding: 0 5px; color: var(--primary); border-radius: 4px; }
+        #login-error { color: var(--danger); font-size: 0.9rem; margin-top: 15px; font-weight: 700; min-height: 24px; }
+
+        /* ADMIN */
+        #admin-section { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f1f5f9; z-index: 1100; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: white; padding: 20px; border-radius: 16px; box-shadow: var(--shadow); border-left: 4px solid var(--primary); }
+        .admin-card { background: white; border-radius: 16px; padding: 25px; box-shadow: var(--shadow); margin-bottom: 20px; }
+        .server-control { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; padding: 20px; border-radius: 12px; border: 2px solid #e2e8f0; margin-bottom: 20px; }
+        .server-status { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+        .status-dot { width: 12px; height: 12px; border-radius: 50%; background: #ccc; transition: 0.3s; }
+        .status-dot.on { background: var(--success); box-shadow: 0 0 10px var(--success); }
+        .status-dot.off { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+        .admin-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+        .user-list { display: flex; flex-direction: column; gap: 10px; }
+        .user-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; transition: 0.2s; }
+        .user-item:hover { border-color: var(--primary); background: #eff6ff; transform: translateX(5px); }
+        .user-info strong { display: block; color: var(--primary); font-size: 1rem; font-family: 'Playfair Display', serif; }
+        .user-info span { font-size: 0.8rem; color: #64748b; }
+        .badge-active { background: #dbeafe; color: var(--primary); padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; margin-left: 8px; text-transform: uppercase; }
+        .badge-banned { background: #fee2e2; color: var(--danger); padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; margin-left: 8px; text-transform: uppercase; }
+        .action-buttons { display: flex; gap: 5px; }
+
+        /* EXAM */
+        #exam-section { display: flex; flex-direction: column; height: 100vh; position: relative; }
+        header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 15px 25px; border-bottom: 1px solid rgba(30, 58, 138, 0.1); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); z-index: 50; }
+        .user-badge { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 45px; height: 45px; background: var(--primary-gradient); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 1.2rem; box-shadow: 0 4px 6px rgba(30, 58, 138, 0.3); border: 2px solid white; }
+        .timer-badge { background: #fff7ed; color: var(--accent); padding: 8px 16px; border-radius: 50px; font-weight: 800; font-family: monospace; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; border: 1px solid #fcd34d; }
+        .progress-container { width: 100%; height: 6px; background: #e2e8f0; position: absolute; top: 0; left: 0; z-index: 60; }
+        .progress-bar { height: 100%; background: var(--accent-gradient); width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        main { flex: 1; overflow-y: auto; padding: 30px 20px; scroll-behavior: smooth; }
+        .q-card { background: white; border-radius: 20px; padding: 35px; box-shadow: var(--shadow); max-width: 700px; margin: 0 auto; border: 1px solid rgba(30, 58, 138, 0.05); position: relative; overflow: hidden; }
+        .q-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: var(--primary-gradient); }
+        .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 0.85rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .q-text { font-size: 1.3rem; font-weight: 700; line-height: 1.6; margin-bottom: 30px; color: var(--primary); font-family: 'Playfair Display', serif; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .opt-btn { padding: 18px 20px; border: 2px solid #e2e8f0; border-radius: 12px; text-align: left; background: #f8fafc; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 15px; color: #475569; }
+        .opt-btn:hover { border-color: var(--primary-light); background: white; transform: translateX(5px); color: var(--primary); }
+        .opt-btn.selected { border-color: var(--primary); background: #eff6ff; color: var(--primary); box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1); transform: translateX(5px); }
+        .opt-label { width: 32px; height: 32px; background: white; border: 2px solid #cbd5e1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; transition: 0.2s; color: #64748b; }
+        .opt-btn.selected .opt-label { background: var(--primary); color: white; border-color: var(--primary); }
+        footer { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 20px 25px; border-top: 1px solid rgba(30, 58, 138, 0.1); display: flex; gap: 15px; justify-content: space-between; z-index: 50; }
+
+        /* MODALS & PREVIEWS */
+        #cheat-modal, #server-off-modal, #monitor-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(10px); z-index: 9999; display: flex; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+        .modal-content { background: white; padding: 50px 30px; border-radius: 24px; max-width: 400px; width: 100%; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 0 50px rgba(220, 38, 38, 0.5); border-top: 4px solid var(--danger); }
+        .server-off-content { border-top-color: var(--warning); box-shadow: 0 0 50px rgba(217, 119, 6, 0.5); }
+        .modal-icon { font-size: 5rem; margin-bottom: 20px; display: block; }
+        .modal-title { font-family: 'Playfair Display', serif; color: var(--danger); font-size: 1.8rem; font-weight: 900; margin: 0 0 15px; text-transform: uppercase; }
+        .server-off-title { color: var(--warning); }
+        .banned-stamp { border: 3px solid var(--danger); color: var(--danger); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; padding: 10px; transform: rotate(-10deg); display: inline-block; margin-bottom: 20px; background: rgba(220, 38, 38, 0.1); }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(8px); z-index: 2000; display: flex; justify-content: center; align-items: center; }
+        .result-card { background: white; padding: 40px 30px; border-radius: 24px; text-align: center; width: 90%; max-width: 380px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); animation: popIn 0.5s forwards; border-top: 4px solid var(--accent); }
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(var(--accent) 0%, #e2e8f0 0%); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; transition: background 1s ease-out; box-shadow: 0 10px 15px -3px rgba(217, 119, 6, 0.3); }
+        .score-inner { width: 100px; height: 100px; background: white; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .score-big { font-size: 2.5rem; font-weight: 900; color: var(--accent); line-height: 1; font-family: 'Playfair Display', serif; }
+        .score-label { font-size: 0.8rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* MONITOR STYLES */
+        .monitor-box { background: white; width: 90%; max-width: 600px; border-radius: 20px; padding: 30px; text-align: left; max-height: 80vh; overflow-y: auto; }
+        .monitor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; }
+        .monitor-q { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 15px; }
+        .monitor-opt { padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; }
+        .monitor-opt.active { background: #eff6ff; border-color: var(--primary); font-weight: 700; color: var(--primary); }
+
+        .admin-trigger { position: absolute; bottom: 15px; right: 15px; opacity: 0.2; font-size: 0.7rem; cursor: pointer; transition: 0.3s; color: white; }
+        .admin-trigger:hover { opacity: 1; }
+
+        @media (max-width: 600px) {
+            .admin-grid { grid-template-columns: 1fr; }
+            .user-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .action-buttons { width: 100%; justify-content: flex-end; }
+            footer { flex-direction: column-reverse; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN -->
+    <div id="login-section">
+        <div class="login-card fade-in">
+            <span class="logo">🎓</span>
+            <h1>Ujian Online</h1>
+            <p class="sub">Bahasa Indonesia & Budi Pekerti</p>
+            <form id="login-form">
+                <div class="input-group">
+                    <input type="text" id="username" class="input-field" placeholder=" " required autocomplete="off">
+                    <label class="input-label">Nama Pengguna</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="password" class="input-field" placeholder=" " required>
+                    <label class="input-label">Kata Sandi</label>
+                </div>
+                <button type="submit" class="btn btn-primary">MULAI UJIAN</button>
+                <div id="login-error"></div>
+            </form>
+        </div>
+        <div class="admin-trigger" onclick="openAdmin()">Panel Admin</div>
+    </div>
+
+    <!-- SERVER OFF MODAL -->
+    <div id="server-off-modal" class="hidden">
+        <div class="modal-content server-off-content">
+            <span class="modal-icon">⚠️</span>
+            <h2 class="modal-title server-off-title">Server Belum Aktif</h2>
+            <p style="color:#475569; margin-bottom:30px;">Ujian belum dimulai. Silahkan tunggu informasi selanjutnya dari administrator.</p>
+            <button class="btn btn-warning" onclick="location.reload()">Coba Lagi</button>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="admin-section" class="hidden">
+        <div class="admin-header fade-in">
+            <div>
+                <h2 style="margin:0; color: var(--primary); font-family: 'Playfair Display', serif;">Panel Admin</h2>
+                <p style="margin:5px 0 0; color: #64748b;">Kontrol Server & Peserta</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="closeAdmin()">❌ Tutup</button>
+        </div>
+        
+        <div class="admin-card fade-in">
+            <h3 style="margin-top:0; color: var(--primary);">🎛️ Kontrol Server Ujian</h3>
+            <div class="server-control">
+                <div class="server-status">
+                    <div class="status-dot" id="server-status-dot"></div>
+                    <span id="server-status-text">Memuat Status...</span>
+                </div>
+                <button id="btn-toggle-server" class="btn btn-sm" onclick="toggleServer()">Mengubah...</button>
+            </div>
+        </div>
+
+        <div class="admin-card fade-in">
+            <h3 style="margin-top:0; color: var(--primary);">➕ Tambah Peserta Baru</h3>
+            <div class="admin-grid">
+                <div class="input-group" style="margin:0;"><input type="text" id="new-user" class="input-field" placeholder="Username" style="background:white;"></div>
+                <div class="input-group" style="margin:0;"><input type="text" id="new-pass" class="input-field" placeholder="Password" style="background:white;"></div>
+                <button class="btn btn-success" onclick="addUser()">Simpan</button>
+            </div>
+        </div>
+        <div class="admin-card fade-in">
+            <h3 style="margin-top:0; color: var(--primary);">👥 Daftar Peserta & Monitor</h3>
+            <div id="user-list-container" class="user-list"><div style="text-align:center; padding:20px; color:#94a3b8">Memuat...</div></div>
+        </div>
+    </div>
+
+    <!-- EXAM -->
+    <div id="exam-section" class="hidden">
+        <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+        <header>
+            <div class="user-badge">
+                <div class="avatar" id="user-avatar">U</div>
+                <div class="user-info">
+                    <h3 id="display-user" style="margin:0; color: var(--primary); font-family: 'Playfair Display', serif;">Peserta</h3>
+                    <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Ujian Berlangsung</span>
+                </div>
+            </div>
+            <div class="timer-badge"><span>⏱️</span> <span id="timer">00:00</span></div>
+        </header>
+        <main id="question-container"></main>
+        <footer>
+            <button class="btn btn-ghost" id="btn-prev" onclick="prevQ()">❮ Sebelumnya</button>
+            <button class="btn btn-primary" id="btn-next" onclick="nextQ()">Selanjutnya ❯</button>
+            <button class="btn btn-accent hidden" id="btn-finish" onclick="finishExam()">Selesai ✅</button>
+        </footer>
+    </div>
+
+    <!-- CHEAT MODAL -->
+    <div id="cheat-modal" class="hidden">
+        <div class="modal-content">
+            <span class="modal-icon">🚫</span>
+            <div class="banned-stamp">DIBLOKIR PERMANEN</div>
+            <h2 class="modal-title">Pelanggaran Terdeteksi!</h2>
+            <p style="color:#475569; margin-bottom:30px;">Anda terdeteksi meninggalkan halaman ujian.</p>
+            <button class="btn btn-danger" onclick="location.reload()">KELUAR</button>
+        </div>
+    </div>
+
+    <!-- MONITOR MODAL (ADMIN) -->
+    <div id="monitor-modal" class="hidden" onclick="if(event.target === this) closeMonitor()">
+        <div class="monitor-box fade-in">
+            <div class="monitor-header">
+                <h3 style="margin:0; color:var(--primary)">👁️ Live Preview: <span id="mon-user">User</span></h3>
+                <button class="btn btn-ghost btn-sm" onclick="closeMonitor()">Tutup</button>
+            </div>
+            <div id="mon-content">
+                <p style="text-align:center; color:#94a3b8;">Memuat data live...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT MODAL -->
+    <div id="result-modal" class="hidden modal-overlay">
+        <div class="result-card">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🎓</div>
+            <div class="score-circle" id="score-circle">
+                <div class="score-inner">
+                    <span class="score-big" id="final-score">0</span>
+                    <span class="score-label">Nilai Akhir</span>
+                </div>
+            </div>
+            <h2 style="margin:0 0 10px; color: var(--primary); font-family: 'Playfair Display', serif;">Hasil Ujian</h2>
+            <p id="result-detail" style="color:#64748b; margin-bottom:25px;"></p>
+            <p id="discord-status" style="font-size:0.85rem; font-weight:700; color:var(--primary);"></p>
+            <button class="btn btn-primary" onclick="location.reload()">Kembali</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue, get, update, remove } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        const firebaseConfig = { databaseURL: "https://stolen21-default-rtdb.asia-southeast1.firebasedatabase.app/" };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const usersRef = ref(db, 'users');
+        const serverRef = ref(db, 'server');
+        // Ganti URL Webhook Discord Anda di sini
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1496478681353289869/wWe9YItdJx4g2RTexvIJfbXTmeieAKKvvZWkwuY6Zv5UY5vkgSfv88HGvZPD0VLhQJNF";
+
+        // DATABASE SOAL (Sama seperti sebelumnya)
+        const massiveDB = {
+            verbs: [
+                {k:'makan', v2:'memakan', ant:'minum'}, {k:'tidur', v2:'tertidur', ant:'jaga'}, {k:'lari', v2:'berlari', ant:'jalan'},
+                {k:'tulis', v2:'menulis', ant:'hapus'}, {k:'baca', v2:'membaca', ant:'tutup'}, {k:'jual', v2:'menjual', ant:'beli'},
+                {k:'beli', v2:'membeli', ant:'jual'}, {k:'masak', v2:'memasak', ant:'mentah'}, {k:'cuci', v2:'mencuci', ant:'kotor'},
+                {k:'pakai', v2:'memakai', ant:'lepas'}, {k:'buka', v2:'membuka', ant:'tutup'}, {k:'tutup', v2:'menutup', ant:'buka'},
+                {k:'naik', v2:'menaiki', ant:'turun'}, {k:'turun', v2:'menuruni', ant:'naik'}, {k:'masuk', v2:'memasuki', ant:'keluar'},
+                {k:'keluar', v2:'mengeluarkan', ant:'masuk'}, {k:'mulai', v2:'memulai', ant:'selesai'}, {k:'selesai', v2:'menyelesaikan', ant:'mulai'},
+                {k:'ajar', v2:'mengajar', ant:'belajar'}, {k:'tanya', v2:'bertanya', ant:'jawab'}, {k:'jawab', v2:'menjawab', ant:'diam'},
+                {k:'lihat', v2:'melihat', ant:'buta'}, {k:'dengar', v2:'mendengar', ant:'tuli'}, {k:'cium', v2:'mencium', ant:'bau'},
+                {k:'rasa', v2:'merasakan', ant:'kebal'}, {k:'sentuh', v2:'menyentuh', ant:'jauh'}, {k:'ambil', v2:'mengambil', ant:'taruh'},
+                {k:'taruh', v2:'menaruh', ant:'ambil'}, {k:'beri', v2:'memberi', ant:'minta'}, {k:'minta', v2:'meminta', ant:'beri'},
+                {k:'puji', v2:'memuji', ant:'cela'}, {k:'cela', v2:'mencela', ant:'puji'}, {k:'bantu', v2:'membantu', ant:'ganggu'},
+                {k:'ganggu', v2:'mengganggu', ant:'bantu'}, {k:'rawat', v2:'merawat', ant:'rusak'}, {k:'rusak', v2:'merusak', ant:'rawat'},
+                {k:'bangun', v2:'membangun', ant:'roboh'}, {k:'roboh', v2:'merobohkan', ant:'bangun'}, {k:'tanam', v2:'menanam', ant:'cabut'},
+                {k:'cabut', v2:'mencabut', ant:'tanam'}, {k:'potong', v2:'memotong', ant:'sambung'}, {k:'sambung', v2:'menyambung', ant:'putus'},
+                {k:'ikat', v2:'mengikat', ant:'lepas'}, {k:'lempar', v2:'melempar', ant:'tangkap'}, {k:'tangkap', v2:'menangkap', ant:'lepas'},
+                {k:'pukul', v2:'memukul', ant:'elak'}, {k:'trap', v2:'menendang', ant:'tahan'}, {k:'duduk', v2:'duduk', ant:'berdiri'},
+                {k:'berdiri', v2:'berdiri', ant:'duduk'}, {k:'jongkok', v2:'jongkok', ant:'tegak'}, {k:'nyanyi', v2:'bernyanyi', ant:'diam'},
+                {k:'tari', v2:'menari', ant:'diam'}, {k:'lukis', v2:'melukis', ant:'hapus'}, {k:'gambar', v2:'menggambar', ant:'hapus'},
+                {k:'foto', v2:'memotret', ant:'hapus'}, {k:'rekam', v2:'merekam', ant:'hapus'}, {k:'siar', v2:'menyiarkan', ant:'stop'},
+                {k:'main', v2:'bermain', ant:'kerja'}, {k:'kerja', v2:'bekerja', ant:'istirahat'}, {k:'study', v2:'belajar', ant:'main'},
+                {k:'hitung', v2:'menghitung', ant:'perkira'}, {k:'ukur', v2:'mengukur', ant:'perkira'}, {k:'timbang', v2:'menimbang', ant:'perkira'},
+                {k:'timbang', v2:'menimbang', ant:'pasti'}, {k:'pikir', v2:'berpikir', ant:'rasa'}, {k:'ingat', v2:'mengingat', ant:'lupa'},
+                {k:'lupa', v2:'melupakan', ant:'ingat'}, {k:'kenang', v2:'mengenang', ant:'lupa'}, {k:'cerita', v2:'bercerita', ant:'diam'},
+                {k:'ucap', v2:'mengucapkan', ant:'diam'}, {k:'bilang', v2:'mengatakan', ant:'diam'}, {k:'kata', v2:'berkata', ant:'diam'},
+                {k:'suruh', v2:'menyuruh', ant:'minta'}, {k:'perintah', v2:'memerintah', ant:'minta'}, {k:'ajak', v2:'mengajak', ant:'tolak'},
+                {k:'tolak', v2:'menolak', ant:'terima'}, {k:'terima', v2:'menerima', ant:'tolak'}, {k:'setuju', v2:'menyetujui', ant:'tolak'},
+                {k:'lawan', v2:'melawan', ant:'turut'}, {k:'turut', v2:'menuruti', ant:'lawan'}, {k:'ikut', v2:'mengikuti', ant:'tinggal'},
+                {k:'tinggal', v2:'meninggalkan', ant:'ikut'}, {k:'pulang', v2:'pulang', ant:'pergi'}, {k:'pergi', v2:'pergi', ant:'pulang'},
+                {k:'datang', v2:'datang', ant:'pergi'}, {k:'kembali', v2:'kembali', ant:'pergi'}, {k:'antar', v2:'mengantar', ant:'jemput'},
+                {k:'jemput', v2:'menjemput', ant:'antar'}, {k:'tunggu', v2:'menunggu', ant:'tinggal'}, {k:'temu', v2:'bertemu', ant:'pisah'},
+                {k:'pisah', v2:'berpisah', ant:'temu'}, {k:'nikah', v2:'menikah', ant:'cerai'}, {k:'cerai', v2:'menceraikan', ant:'nikah'},
+                {k:'lahir', v2:'dilahirkan', ant:'mati'}, {k:'mati', v2:'meninggal', ant:'lahir'}, {k:'wafat', v2:'wafat', ant:'lahir'},
+                {k:'tumbuh', v2:'tumbuh', ant:'mati'}, {k:'kembang', v2:'mekar', ant:'layu'}, {k:'layu', v2:'layu', ant:'segar'},
+                {k:'segar', v2:'segar', ant:'busuk'}, {k:'busuk', v2:'busuk', ant:'segar'}, {k:'matang', v2:'matang', ant:'mentah'},
+                {k:'masak', v2:'masak', ant:'mentah'}, {k:'goreng', v2:'menggoreng', ant:'rebus'}, {k:'rebus', v2:'merebus', ant:'goreng'},
+                {k:'panggang', v2:'memanggang', ant:'bakar'}, {k:'bakar', v2:'membakar', ant:'padam'}, {k:'nyala', v2:'menyala', ant:'mati'},
+                {k:'hidup', v2:'hidup', ant:'mati'}, {k:'jalan', v2:'berjalan', ant:'lari'}, {k:'renang', v2:'berenang', ant:'darat'},
+                {k:'terbang', v2:'terbang', ant:'jatuh'}, {k:'jatuh', v2:'jatuh', ant:'naik'}, {k:'naik', v2:'naik', ant:'turun'}
+            ],
+            adj: [
+                {k:'besar', ant:'kecil'}, {k:'tinggi', ant:'pendek'}, {k:'panjang', ant:'pendek'}, {k:'luas', ant:'sempit'},
+                {k:'cepat', ant:'lambat'}, {k:'kuat', ant:'lemah'}, {k:'kaya', ant:'miskin'}, {k:'rajin', ant:'malas'},
+                {k:'pintar', ant:'bodoh'}, {k:'bersih', ant:'kotor'}, {k:'rapi', ant:'berantakan'}, {k:'indah', ant:'jelek'},
+                {k:'bagus', ant:'buruk'}, {k:'benar', ant:'salah'}, {k:'baik', ant:'jahat'}, {k:'ramah', ant:'galak'},
+                {k:'hemat', ant:'boros'}, {k:'tegas', ant:'lemah'}, {k:'berani', ant:'takut'}, {k:'jujur', ant:'curang'},
+                {k:'sabar', ant:'marah'}, {k:'tenang', ant:'ribut'}, {k:'sepi', ant:'ramai'}, {k:'gelap', ant:'terang'},
+                {k:'panas', ant:'dingin'}, {k:'basah', ant:'kering'}, {k:'berat', ant:'ringan'}, {k:'mahal', ant:'murah'},
+                {k:'baru', ant:'lama'}, {k:'muda', ant:'tua'}, {k:'halus', ant:'kasar'}, {k:'manis', ant:'pahit'},
+                {k:'tajam', ant:'tumpul'}, {k:'rajut', ant:'urai'}, {k:'padat', ant:'encer'}, {k:'sunyi', ant:'bising'},
+                {k:'luas', ant:'sempit'}, {k:'dalam', ant:'dangkal'}, {k:'jauh', ant:'dekat'}, {k:'sering', ant:'jarang'},
+                {k:'selalu', ant:'tidak pernah'}, {k:'semua', ant:'beberapa'}, {k:'banyak', ant:'sedikit'}, {k:'lebih', ant:'kurang'},
+                {k:'utuh', ant:'pecah'}, {k:'utuh', ant:'rusak'}, {k:'lengkap', ant:'kurang'}, {k:'pas', ant:'longgar'},
+                {k:'ketat', ant:'longgar'}, {k:'kaku', ant:'lentur'}, {k:'keras', ant:'lunak'}, {k:'kasar', ant:'halus'},
+                {k:'licin', ant:'kasar'}, {k:'basah', ant:'kering'}, {k:'lembab', ant:'kering'}, {k:'hangat', ant:'dingin'},
+                {k:'sejuk', ant:'panas'}, {k:'pedas', ant:'tawar'}, {k:'asin', ant:'tawar'}, {k:'asam', ant:'manis'},
+                {k:'pahit', ant:'manis'}, {k:'gurih', ant:'tawar'}, {k:'wangi', ant:'bau'}, {k:'harum', ant:'busuk'},
+                {k:'anyir', ant:'wangi'}, {k:'amis', ant:'tawar'}, {k:'apik', ant:'jelek'}, {k:'cantik', ant:'jelek'},
+                {k:'ganteng', ant:'jelek'}, {k:'elok', ant:'buruk'}, {k:'serasi', ant:'cocok'}, {k:'kompak', ant:'pecah'},
+                {k:'solid', ant:'pecah'}, {k:'rapat', ant:'renggang'}, {k:'renggang', ant:'rapat'}, {k:'rareh', ant:'rapat'},
+                {k:'jarang', ant:'sering'}, {k:'kerap', ant:'jarang'}, {k:'acapkali', ant:'jarang'}, {k:'kadang', ant:'sering'},
+                {k:'mungkin', ant:'mustahil'}, {k:'pasti', ant:'ragu'}, {k:'yakin', ant:'ragu'}, {k:'percaya', ant:'ragu'},
+                {k:'rela', ant:'paksa'}, {k:'ikhlas', ant:'paksa'}, {k:'sukarela', ant:'paksa'}, {k:'wajib', ant:'opsional'},
+                {k:'harus', ant:'boleh'}, {k:'boleh', ant:'larang'}, {k:'izin', ant:'larang'}, {k:'restu', ant:'larang'}
+            ],
+            moralScenarios: [
+                {s:"Melihat teman jatuh dari sepeda", a:"Menolong dan menanyakan kabar", w:["Menertawakan", "Pura-pura tidak lihat", "Lalu lalang"]},
+                {s:"Menemukan uang di jalan", a:"Menyerahkan ke guru/polisi", w:["Mengambil sendiri", "Membagi dengan teman", "Membuangnya"]},
+                {s:"Antrean kantin panjang", a:"Antre dengan tertib", w:["Menyela antrean", "Mendorong teman", "Marah-marah"]},
+                {s:"Guru sedang menjelaskan", a:"Mendengarkan dengan seksama", w:["Mengobrol", "Tidur", "Main HP"]},
+                {s:"Teman berbeda pendapat", a:"Menghargai pendapat orang lain", w:["Memaksa kehendak", "Memarahi", "Mendiamkan"]},
+                {s:"Melihat sampah di taman", a:"Memungut dan membuang ke tempat sampah", w:["Melompati", "Menyalahkan petugas", "Diam saja"]},
+                {s:"Pinjaman buku perpustakaan telat", a:"Meminta maaf dan membayar denda", w:["Bohong", "Lari", "Marah"]},
+                {s:"Teman presentasi gugup", a:"Memberikan semangat", w:["Mengejek", "Mengobrol", "Tertawa"]},
+                {s:"Melihat teman menyontek", a:"Menegur baik-baik", w:["Ikut menyontek", "Membiarkan", "Mengejek diam-diam"]},
+                {s:"Orang tua memanggil", a:"Menjawab dengan sopan", w:["Pura-pura tuli", "Marah", "Lari"]},
+                {s:"Mendapat hadiah ulang tahun", a:"Mengucapkan terima kasih", w:["Minta tambah", "Mencela hadiah", "Diam saja"]},
+                {s:"Tetangga sakit", a:"Menjenguk dan mendoakan", w:["Membunyikan musik keras", "Acuh tak acuh", "Mengejek"]},
+                {s:"Melihat orang tua membawa barang berat", a:"Membantu membawakan", w:["Diam saja", "Menonton", "Pura-pura sibuk"]},
+                {s:"Bertamu ke rumah teman", a:"Mengucapkan salam dan permisi", w:["Langsung masuk", "Teriak-teriak", "Mendorong pintu"]},
+                {s:"Makan bersama keluarga", a:"Menunggu semua siap", w:["Makan duluan", "Memilih-milih makanan", "Berbicara sambil mulut penuh"]}
+            ],
+            logicPatterns: [
+                {t:"Semua A adalah B. Semua B adalah C.", a:"Semua A adalah C", w:["Semua C adalah A", "Sebagian A bukan C", "Tidak ada hubungan"]},
+                {t:"Jika hujan maka tanah basah. Tanah tidak basah.", a:"Hari tidak hujan", w:["Hari pasti hujan", "Tanah kering", "Hujan sebentar"]},
+                {t:"Ayam lebih kecil dari Sapi. Sapi lebih kecil dari Gajah.", a:"Ayam paling kecil", w:["Gajah paling kecil", "Sapi paling kecil", "Ayam sebesar Gajah"]},
+                {t:"Setiap pagi Ayah minum kopi. Hari ini Ayah tidak minum kopi.", a:"Hari ini bukan pagi atau Ayah sakit", w:["Hari ini pasti pagi", "Ayah kehabisan kopi", "Ayah lupa"]},
+                {t:"Tidak ada bunga yang berwarna hitam. Mawar adalah bunga.", a:"Mawar tidak berwarna hitam", w:["Mawar berwarna hitam", "Sebagian mawar hitam", "Mawar bukan bunga"]},
+                {t:"Semua dokter memakai jas putih. Budi memakai jas putih.", a:"Budi mungkin dokter", w:["Budi pasti dokter", "Budi bukan dokter", "Semua pemakai jas putih adalah dokter"]},
+                {t:"Jika belajar maka pandai. Ani tidak pandai.", a:"Ani tidak belajar", w:["Ani belajar", "Ani bodoh", "Belajar tidak penting"]},
+                {t:"Semua burung punya sayap. Penguin adalah burung.", a:"Penguin punya sayap", w:["Penguin bisa terbang", "Penguin tidak punya sayap", "Penguin bukan burung"]},
+                {t:"Harga BBM naik. Biaya transportasi naik.", a:"Ada hubungan sebab akibat", w:["Tidak ada hubungan", "BBM turun", "Transportasi murah"]},
+                {t:"Semua manusia butuh air. Ikan butuh air.", a:"Ikan dan manusia sama butuh air", w:["Ikan adalah manusia", "Manusia adalah ikan", "Air hanya untuk ikan"]}
+            ]
+        };
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generateUniqueQuestions() {
+            let questions = [];
+            let selectedVerbs = shuffle([...massiveDB.verbs]).slice(0, 8);
+            let selectedAdjs = shuffle([...massiveDB.adj]).slice(0, 7);
+            
+            selectedVerbs.forEach(item => {
+                questions.push({ 
+                    sub: "Kata Dasar", 
+                    text: `Kata dasar dari "${item.v2.toUpperCase()}" adalah...`, 
+                    correct: item.k, 
+                    wrongs: shuffle([item.v2, "Ber" + item.k, "Ter" + item.k, "Di" + item.k]).slice(0,3) 
+                });
+            });
+
+            selectedAdjs.forEach(item => {
+                questions.push({ 
+                    sub: "Antonim", 
+                    text: `Lawan kata dari "${item.k.toUpperCase()}" adalah...`, 
+                    correct: item.ant, 
+                    wrongs: shuffle([item.k, "Sangat " + item.k, "Agak " + item.k, "Non-" + item.k]).slice(0,3) 
+                });
+            });
+
+            let selectedMorals = shuffle([...massiveDB.moralScenarios]).slice(0, 10);
+            selectedMorals.forEach(item => {
+                questions.push({ 
+                    sub: "Budi Pekerti", 
+                    text: `Sikap terbaik saat: ${item.s}`, 
+                    correct: item.a, 
+                    wrongs: item.w 
+                });
+            });
+
+            let selectedLogics = shuffle([...massiveDB.logicPatterns]).slice(0, 5);
+            selectedLogics.forEach(item => {
+                questions.push({ 
+                    sub: "Logika", 
+                    text: `Penalaran: ${item.t}`, 
+                    correct: item.a, 
+                    wrongs: item.w 
+                });
+            });
+
+            questions = shuffle(questions);
+            return questions.map(q => {
+                const opts = shuffle([q.correct, ...q.wrongs]);
+                return {
+                    sub: q.sub,
+                    text: q.text,
+                    opts: opts,
+                    ansVal: opts.indexOf(q.correct)
+                };
+            });
+        }
+
+        let currentUser = null, examQuestions = [], currentIdx = 0, userAnswers = {}, timerInterval, startTime, cheatDetected = false, isLoggedOut = false, examFinished = false, isServerOn = false;
+
+        // --- ADMIN FUNCTIONS ---
+        window.openAdmin = () => {
+            const u = prompt("Username Admin:"), p = prompt("Password:");
+            if (u === "admin" && p === "admin123") {
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('admin-section').classList.remove('hidden');
+                loadUsers();
+                loadServerStatus();
+            } else if (u || p) { alert("Login Gagal!"); }
+        };
+        window.closeAdmin = () => {
+            document.getElementById('admin-section').classList.add('hidden');
+            document.getElementById('login-section').classList.remove('hidden');
+        };
+
+        function loadServerStatus() {
+            onValue(serverRef, (snapshot) => {
+                const data = snapshot.val() || { isOn: false };
+                isServerOn = data.isOn;
+                const dot = document.getElementById('server-status-dot');
+                const txt = document.getElementById('server-status-text');
+                const btn = document.getElementById('btn-toggle-server');
+                
+                if (isServerOn) {
+                    dot.className = 'status-dot on';
+                    txt.innerText = "SERVER AKTIF (SIAP UJIAN)";
+                    txt.style.color = "var(--success)";
+                    btn.className = "btn btn-sm btn-danger";
+                    btn.innerText = "MATIKAN SERVER (OFF)";
+                } else {
+                    dot.className = 'status-dot off';
+                    txt.innerText = "SERVER NONAKTIF";
+                    txt.style.color = "var(--danger)";
+                    btn.className = "btn btn-sm btn-success";
+                    btn.innerText = "NYALAKAN SERVER (ON)";
+                }
+            });
+        }
+
+        window.toggleServer = async () => {
+            await update(serverRef, { isOn: !isServerOn });
+        };
+
+        window.addUser = async () => {
+            const u = document.getElementById('new-user').value.trim();
+            const p = document.getElementById('new-pass').value.trim();
+            if (!u || !p) return alert("Isi username dan password!");
+            try {
+                const snap = await get(ref(db, 'users/' + u));
+                if (snap.exists()) return alert("Username sudah ada!");
+                await set(ref(db, 'users/' + u), { password: p, createdAt: new Date().toISOString(), isBanned: false });
+                alert("✅ User berhasil ditambahkan!");
+                document.getElementById('new-user').value = '';
+                document.getElementById('new-pass').value = '';
+                loadUsers();
+            } catch (e) { alert("Error: " + e.message); }
+        };
+        window.deleteUser = async (key) => {
+            if(!confirm(`Hapus user ${key}?`)) return;
+            try { await remove(ref(db, 'users/' + key)); loadUsers(); } catch(e) { alert("Gagal hapus: " + e.message); }
+        };
+        window.unbanUser = async (key) => {
+            try { await update(ref(db, 'users/' + key), { isBanned: false, banReason: null }); alert("✅ User di-UNBAN!"); loadUsers(); } catch(e) { alert("Gagal unban: " + e.message); }
+        };
+
+        // LIVE MONITOR FUNCTION
+        window.openMonitor = (username) => {
+            document.getElementById('monitor-modal').classList.remove('hidden');
+            document.getElementById('mon-user').innerText = username;
+            
+            // Listen to exam session of this user
+            const sessionRef = ref(db, 'exam_sessions/' + username);
+            onValue(sessionRef, (snapshot) => {
+                const data = snapshot.val();
+                const container = document.getElementById('mon-content');
+                
+                if (!data) {
+                    container.innerHTML = '<p style="text-align:center; color:#94a3b8;">User belum memulai ujian atau sudah selesai.</p>';
+                    return;
+                }
+
+                // Get current question details from local DB generator (since we don't send full Q to DB to save bandwidth)
+                // Note: In a real app, you'd sync seed. Here we assume admin generates same list or we just show raw index.
+                // For simplicity in this demo, we show the Index and Answer Map.
+                
+                let html = `
+                    <div style="margin-bottom:15px; font-size:0.9rem; color:#64748b;">
+                        <strong>Status:</strong> Sedang Mengerjakan<br>
+                        <strong>Soal Ke:</strong> ${data.currentIdx + 1} / 30<br>
+                        <strong>Waktu:</strong> ${data.duration || 0} detik
+                    </div>
+                    <h4 style="margin:0 0 10px 0; color:var(--primary)">Jawaban Tersimpan:</h4>
+                    <div style="max-height:200px; overflow-y:auto; border:1px solid #e2e8f0; padding:10px; border-radius:8px;">
+                `;
+
+                if(data.answers && Object.keys(data.answers).length > 0) {
+                    for (const [qIdx, ansIdx] of Object.entries(data.answers)) {
+                        html += `<div style="font-size:0.85rem; margin-bottom:5px;">No. ${parseInt(qIdx)+1}: Opsi ${ansIdx !== null ? String.fromCharCode(65 + parseInt(ansIdx)) : '-'}</div>`;
+                    }
+                } else {
+                    html += '<div style="font-size:0.85rem; color:#94a3b8;">Belum ada jawaban dipilih.</div>';
+                }
+                html += '</div>';
+                container.innerHTML = html;
+            });
+        };
+
+        window.closeMonitor = () => {
+            document.getElementById('monitor-modal').classList.add('hidden');
+        };
+
+        function loadUsers() {
+            const container = document.getElementById('user-list-container');
+            onValue(usersRef, (snapshot) => {
+                container.innerHTML = '';
+                if (!snapshot.exists()) { container.innerHTML = '<div style="text-align:center;color:#94a3b8">Belum ada data</div>'; return; }
+                snapshot.forEach((child) => {
+                    const key = child.key, data = child.val(), isBanned = data.isBanned || false;
+                    
+                    // Check if active
+                    const div = document.createElement('div'); div.className = 'user-item slide-in';
+                    
+                    // Logic tombol monitor
+                    let monitorBtn = '';
+                    if (!isBanned) {
+                        monitorBtn = `<button class="btn btn-primary btn-sm" onclick="openMonitor('${key}')">👁️ Pantau</button>`;
+                    }
+
+                    div.innerHTML = `
+                        <div class="user-info">
+                            <strong>${key} 
+                                ${isBanned ? '<span class="badge-banned">BANNED</span>' : ''}
+                            </strong>
+                            <span>Pass: ${data.password}</span>
+                        </div>
+                        <div class="action-buttons">
+                            ${monitorBtn}
+                            ${isBanned ? `<button class="btn btn-warning btn-sm" onclick="unbanUser('${key}')">Unban</button>` : ''}
+                            <button class="btn btn-danger btn-sm" onclick="deleteUser('${key}')">Hapus</button>
+                        </div>`;
+                    container.appendChild(div);
+                });
+            });
+        }
+
+        // --- LOGIN & SERVER CHECK ---
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+            const errEl = document.getElementById('login-error');
+            
+            const serverSnap = await get(serverRef);
+            const serverData = serverSnap.val() || { isOn: false };
+            
+            if (!serverData.isOn) {
+                document.getElementById('server-off-modal').classList.remove('hidden');
+                return;
+            }
+
+            errEl.innerText = "Memproses...";
+            try {
+                const userRef = ref(db, 'users/' + u);
+                const snap = await get(userRef);
+                if (snap.exists()) {
+                    const data = snap.val();
+                    if (data.isBanned) { errEl.innerText = "⛔ AKUN DIBLOKIR"; errEl.style.color = "var(--danger)"; return; }
+                    if (data.password === p) {
+                        currentUser = u;
+                        
+                        // Cek Realtime Ban
+                        onValue(userRef, (snapshot) => {
+                            if (!snapshot.exists() && currentUser === u && !isLoggedOut) { isLoggedOut = true; alert("⚠️ Akun dihapus Admin."); location.reload(); }
+                            const currData = snapshot.val();
+                            if (currData && currData.isBanned && !cheatDetected && !isLoggedOut && !examFinished) { isLoggedOut = true; document.getElementById('cheat-modal').classList.remove('hidden'); }
+                        });
+
+                        // Cek Server Mati Saat Ujian
+                        onValue(serverRef, (snapshot) => {
+                            const sData = snapshot.val() || { isOn: false };
+                            if (!sData.isOn && !examFinished && !isLoggedOut) {
+                                isLoggedOut = true;
+                                alert("⚠️ Server dimatikan oleh Admin. Ujian dihentikan.");
+                                location.reload();
+                            }
+                        });
+
+                        document.getElementById('login-section').style.opacity = '0';
+                        setTimeout(() => {
+                            document.getElementById('login-section').classList.add('hidden');
+                            document.getElementById('exam-section').classList.remove('hidden');
+                            document.getElementById('exam-section').classList.add('fade-in');
+                            startExam();
+                            sendDiscordLogin(u);
+                        }, 500);
+                    } else { errEl.innerText = "❌ Password Salah"; errEl.style.color = "var(--danger)"; }
+                } else { errEl.innerText = "❌ Username Tidak Ditemukan"; errEl.style.color = "var(--danger)"; }
+            } catch (error) { errEl.innerText = "⚠️ Error Koneksi"; errEl.style.color = "var(--danger)"; }
+        });
+
+        // --- EXAM LOGIC ---
+        function startExam() {
+            document.getElementById('display-user').innerText = currentUser;
+            document.getElementById('user-avatar').innerText = currentUser.charAt(0).toUpperCase();
+            examQuestions = generateUniqueQuestions();
+            currentIdx = 0; userAnswers = {}; startTime = Date.now();
+            examFinished = false;
+            enableAntiCheat(); startTimer(); renderQuestion();
+            updateSessionToDB(); // Initial Sync
+        }
+
+        function enableAntiCheat() {
+            // Perbaikan Logika Anti Cheat: Hanya deteksi Visibility Change
+            const handleVisibilityChange = () => {
+                if (examFinished || isLoggedOut) return;
+                
+                if (document.visibilityState === 'hidden') {
+                    // Tab pindah/minimize -> Mulai Timer Grace Period
+                    if (blurTimer) clearTimeout(blurTimer);
+                    blurTimer = setTimeout(() => { triggerCheat(); }, 2000); // 2 detik toleransi
+                } else {
+                    // Tab kembali aktif -> Batalkan Timer
+                    if (blurTimer) clearTimeout(blurTimer);
+                    blurTimer = null;
+                }
+            };
+
+            document.addEventListener("visibilitychange", handleVisibilityChange);
+            // Kita HAPUS event listener 'blur' window karena terlalu sensitif terhadap notifikasi/klik desktop
+            document.addEventListener('contextmenu', e => e.preventDefault());
+        }
+
+        let blurTimer = null;
+
+        async function triggerCheat() {
+            if (cheatDetected) return;
+            cheatDetected = true;
+            clearInterval(timerInterval);
+            if (currentUser) {
+                try {
+                    await update(ref(db, 'users/' + currentUser), { isBanned: true, banReason: "Keluar Tab/Browser > 2 Detik", banTime: new Date().toISOString() });
+                    await sendDiscordReport(currentUser, "KECURANGAN TERDETEKSI");
+                } catch (e) { console.error(e); }
+            }
+            document.getElementById('cheat-modal').classList.remove('hidden');
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const delta = Math.floor((Date.now() - startTime) / 1000);
+                const m = String(Math.floor(delta / 60)).padStart(2, '0');
+                const s = String(delta % 60).padStart(2, '0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+                document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / examQuestions.length) * 100}%`;
+                
+                // Update Session ke DB setiap detik (untuk live preview durasi)
+                if(delta % 2 === 0) updateSessionToDB(); 
+            }, 1000);
+        }
+
+        function updateSessionToDB() {
+            if(examFinished || !currentUser) return;
+            const duration = Math.floor((Date.now() - startTime) / 1000);
+            update(ref(db, 'exam_sessions/' + currentUser), {
+                currentIdx: currentIdx,
+                answers: userAnswers,
+                duration: duration,
+                lastUpdate: Date.now()
+            }).catch(console.error);
+        }
+
+        function renderQuestion() {
+            const q = examQuestions[currentIdx];
+            const container = document.getElementById('question-container');
+            document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / examQuestions.length) * 100}%`;
+            let optionsHtml = '';
+            q.opts.forEach((opt, i) => {
+                const isSelected = userAnswers[currentIdx] === i ? 'selected' : '';
+                const label = String.fromCharCode(65 + i);
+                optionsHtml += `<div class="opt-btn ${isSelected} slide-in" style="animation-delay: ${i * 0.08}s" onclick="selectAnswer(${i})"><div class="opt-label">${label}</div><div>${opt}</div></div>`;
+            });
+            container.innerHTML = `<div class="q-card fade-in"><div class="q-header"><span style="color:var(--primary)">${q.sub.toUpperCase()}</span><span>Soal ${currentIdx + 1}/30</span></div><div class="q-text">${q.text}</div><div class="options">${optionsHtml}</div></div>`;
+            document.getElementById('btn-prev').disabled = (currentIdx === 0);
+            document.getElementById('btn-prev').style.opacity = (currentIdx === 0) ? "0.5" : "1";
+            if (currentIdx === examQuestions.length - 1) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-finish').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-finish').classList.add('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateSessionToDB(); // Sync immediately on question change
+        }
+
+        window.selectAnswer = (idx) => { userAnswers[currentIdx] = idx; renderQuestion(); };
+        window.nextQ = () => { if (userAnswers[currentIdx] === undefined) return alert("Pilih jawaban dulu!"); if (currentIdx < 29) { currentIdx++; renderQuestion(); } };
+        window.prevQ = () => { if (currentIdx > 0) { currentIdx--; renderQuestion(); } };
+
+        window.finishExam = async () => {
+            if (!confirm("Yakin ingin mengumpulkan?")) return;
+            
+            examFinished = true; 
+            cheatDetected = true; 
+            if (blurTimer) clearTimeout(blurTimer);
+            clearInterval(timerInterval);
+            
+            // Hapus session agar tidak muncul di monitor live
+            await remove(ref(db, 'exam_sessions/' + currentUser));
+
+            const duration = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(duration / 60);
+            const seconds = duration % 60;
+            let correct = 0;
+            examQuestions.forEach((q, i) => { if (userAnswers[i] === q.ansVal) correct++; });
+            const score = Math.round((correct / 30) * 100);
+
+            const circle = document.getElementById('score-circle');
+            circle.style.background = `conic-gradient(var(--accent) ${score}%, #e2e8f0 ${score}%)`;
+            document.getElementById('result-modal').classList.remove('hidden');
+
+            let currentScore = 0;
+            const scoreEl = document.getElementById('final-score');
+            const animate = () => {
+                if (currentScore < score) { currentScore++; scoreEl.innerText = currentScore; requestAnimationFrame(animate); }
+                else { scoreEl.innerText = score; }
+            };
+            requestAnimationFrame(animate);
+
+            document.getElementById('result-detail').innerText = `Benar: ${correct} | Salah: ${30 - correct} | Waktu: ${minutes}m ${seconds}s`;
+            const statusEl = document.getElementById('discord-status');
+            statusEl.innerText = "Mengirim laporan...";
+            await sendDiscordResult(currentUser, score, correct, minutes, seconds);
+            statusEl.innerText = "✅ Terkirim ke Discord.";
+        };
+
+        // --- DISCORD WEBHOOKS ---
+        async function sendDiscordLogin(user) {
+            const payload = { username: "Ujian Nasional", embeds: [{ title: "🔔 Ujian Dimulai", description: `Peserta **${user}** memulai ujian.`, color: 3447003, footer: { text: new Date().toLocaleString('id-ID') } }] };
+            fetch(WEBHOOK_URL, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) }).catch(console.error);
+        }
+        async function sendDiscordResult(user, score, correct, mins, secs) {
+            const payload = { username: "Ujian Nasional", embeds: [{ title: "🏁 Ujian Selesai", description: `Peserta: **${user}**`, color: score >= 70 ? 3066993 : 15158332, fields: [{ name: "Nilai Akhir", value: `**${score}%**`, inline: true }, { name: "Benar", value: `${correct}/30`, inline: true }, { name: "Durasi", value: `${mins}m ${secs}s`, inline: true }, { name: "Materi", value: "Campuran (Budi Pekerti, Logika, Bahasa)", inline: false }], footer: { text: "Laporan Otomatis" } }] };
+            fetch(WEBHOOK_URL, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) }).catch(console.error);
+        }
+        async function sendDiscordReport(user, reason) {
+            const payload = { username: "Security Bot", avatar_url: "https://cdn-icons-png.flaticon.com/512/564/564619.png", embeds: [{ title: "🚫 BLOKIR KECURANGAN", description: `User **${user}** terblokir.`, color: 15158332, fields: [{ name: "Alasan", value: reason, inline: false }, { name: "Status", value: "**BANNED PERMANEN**", inline: true }], footer: { text: "Auto-Block System" } }] };
+            fetch(WEBHOOK_URL, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) }).catch(console.error);
+        }
+    </script>
+</body>
+</html>
